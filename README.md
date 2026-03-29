@@ -17,9 +17,9 @@ python app.py
 ```
 
 Notes:
-- The Flask app exposes `GET /submissions` to review saved feedback.
+- The Flask app stores feedback in `submissions.json` by default.
 - PostgreSQL is supported when `DATABASE_URL` is set.
-- Without `DATABASE_URL`, the app falls back to `submissions.json`.
+- `GET /api/health` reports whether JSON storage or PostgreSQL is currently healthy.
 - If you prefer the Node version instead, run `npm install` and `npm start` in the repository root only if `package.json` and Node files exist.
 
 PostgreSQL setup:
@@ -29,7 +29,15 @@ $env:DATABASE_URL='postgresql://USERNAME:PASSWORD@HOST:5432/DATABASE_NAME'
 python app.py
 ```
 
-When `DATABASE_URL` is present, the app creates a `feedback_submissions` table automatically and stores new submissions there.
+When `DATABASE_URL` is present, the app creates a `college_feedback_submissions` table automatically and stores new submissions there.
+
+If you want to prepare the database manually first, run:
+
+```sql
+\i sql/feedback_portal_postgres.sql
+```
+
+The script is safe to run more than once and keeps already added data.
 
 Publishing a static demo (free, via GitHub Pages):
 

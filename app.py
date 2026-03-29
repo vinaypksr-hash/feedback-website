@@ -33,6 +33,8 @@ ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@kristujayanti.com")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Admin@123")
 MAX_SUBMISSIONS_PER_STUDENT = 3
 TABLE_NAME = "college_feedback_submissions"
+ADMIN_TABLE_NAME = "feedback_admin_credentials"
+STUDENT_TABLE_NAME = "feedback_student_accounts"
 
 PROGRAMS = {
     "BCA": [
@@ -456,6 +458,8 @@ def load_saved_student_accounts():
 
 
 def get_all_student_accounts():
+    if use_postgres():
+        return get_postgres_student_accounts()
     accounts = dict(STUDENT_ACCOUNTS)
     accounts.update(load_saved_student_accounts())
     return accounts
@@ -486,7 +490,154 @@ def build_student_account(name, email, password):
     }
 
 
+def get_default_student_accounts():
+    return {email: dict(account) for email, account in STUDENT_ACCOUNTS.items()}
+
+
+def get_postgres_admin_credentials():
+    ensure_database()
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"""
+                SELECT email, password
+                FROM {ADMIN_TABLE_NAME}
+                WHERE is_active = TRUE
+                ORDER BY updated_at DESC
+                LIMIT 1
+                """
+            )
+            row = cur.fetchone()
+            if row:
+                return {"email": row["email"], "password": row["password"]}
+    return {"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD}
+
+
+def save_postgres_admin_credentials(email, password):
+    ensure_database()
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"UPDATE {ADMIN_TABLE_NAME} SET is_active = FALSE")
+            cur.execute(
+                f"""
+                INSERT INTO {ADMIN_TABLE_NAME} (email, password, is_active, updated_at)
+                VALUES (%s, %s, TRUE, NOW())
+                """,
+                (email, password),
+            )
+        conn.commit()
+
+
+def get_postgres_student_accounts():
+    ensure_database()
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"""
+                SELECT
+                    student_name AS "name",
+                    student_email AS "email",
+                    student_password AS "password",
+                    roll_number AS "rollNumber",
+                    program
+                FROM {STUDENT_TABLE_NAME}
+                ORDER BY student_email ASC
+                """
+            )
+            rows = cur.fetchall()
+    return {
+        normalize_identity(row["email"]): {
+            "name": row["name"],
+            "password": row["password"],
+            "rollNumber": row["rollNumber"],
+            "program": row["program"],
+        }
+        for row in rows
+    }
+
+
+def save_postgres_student_account(name, email, password):
+    account = build_student_account(name, email, password)
+    normalized_email = normalize_identity(email)
+    ensure_database()
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"""
+                INSERT INTO {STUDENT_TABLE_NAME} (
+                    student_name,
+                    student_email,
+                    student_password,
+                    roll_number,
+                    program,
+                    created_at
+                )
+                VALUES (%s, %s, %s, %s, %s, NOW())
+                ON CONFLICT (student_email)
+                DO UPDATE SET
+                    student_name = EXCLUDED.student_name,
+                    student_password = EXCLUDED.student_password,
+                    roll_number = EXCLUDED.roll_number,
+                    program = EXCLUDED.program
+                """,
+                (
+                    account["name"],
+                    normalized_email,
+                    account["password"],
+                    account["rollNumber"],
+                    account["program"],
+                ),
+            )
+        conn.commit()
+
+
+def seed_postgres_auth_tables():
+    student_accounts = get_default_student_accounts()
+    if not VERCEL_ENV:
+        student_accounts.update(load_saved_student_accounts())
+
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"SELECT COUNT(*) AS total FROM {ADMIN_TABLE_NAME}")
+            admin_total = cur.fetchone()["total"]
+            if admin_total == 0:
+                cur.execute(
+                    f"""
+                    INSERT INTO {ADMIN_TABLE_NAME} (email, password, is_active, updated_at)
+                    VALUES (%s, %s, TRUE, NOW())
+                    """,
+                    (ADMIN_EMAIL, ADMIN_PASSWORD),
+                )
+
+            for email, account in student_accounts.items():
+                cur.execute(
+                    f"""
+                    INSERT INTO {STUDENT_TABLE_NAME} (
+                        student_name,
+                        student_email,
+                        student_password,
+                        roll_number,
+                        program,
+                        created_at
+                    )
+                    VALUES (%s, %s, %s, %s, %s, NOW())
+                    ON CONFLICT (student_email) DO NOTHING
+                    """,
+                    (
+                        account["name"],
+                        normalize_identity(email),
+                        account["password"],
+                        account["rollNumber"],
+                        account["program"],
+                    ),
+                )
+        conn.commit()
+
+
 def save_student_account(name, email, password):
+    if use_postgres():
+        save_postgres_student_account(name, email, password)
+        return
     accounts = load_saved_student_accounts()
     normalized_email = normalize_identity(email)
     accounts[normalized_email] = build_student_account(name, email, password)
@@ -495,6 +646,10 @@ def save_student_account(name, email, password):
 
 
 def get_admin_student_accounts():
+    if use_postgres():
+        accounts = get_postgres_student_accounts()
+    else:
+        accounts = get_all_student_accounts()
     return [
         {
             "name": account["name"],
@@ -502,7 +657,7 @@ def get_admin_student_accounts():
             "rollNumber": account["rollNumber"],
             "program": account["program"],
         }
-        for email, account in sorted(get_all_student_accounts().items())
+        for email, account in sorted(accounts.items())
     ]
 
 
@@ -518,6 +673,51 @@ def get_db_connection():
     if not use_postgres():
         return None
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
+
+
+def get_storage_health():
+    if use_postgres():
+        try:
+            ensure_database()
+            with get_db_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT 1 AS ok")
+                    row = cur.fetchone()
+            return {
+                "ok": bool(row and row["ok"] == 1),
+                "storage": "postgres",
+                "databaseConfigured": True,
+                "postgresDriverAvailable": POSTGRES_AVAILABLE,
+                "table": TABLE_NAME,
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "storage": "postgres",
+                "databaseConfigured": True,
+                "postgresDriverAvailable": POSTGRES_AVAILABLE,
+                "table": TABLE_NAME,
+                "error": str(exc),
+            }
+
+    try:
+        ensure_submissions_file()
+        return {
+            "ok": True,
+            "storage": "json",
+            "databaseConfigured": bool(DATABASE_URL),
+            "postgresDriverAvailable": POSTGRES_AVAILABLE,
+            "file": SUB_FILE,
+        }
+    except Exception as exc:
+        return {
+            "ok": False,
+            "storage": "json",
+            "databaseConfigured": bool(DATABASE_URL),
+            "postgresDriverAvailable": POSTGRES_AVAILABLE,
+            "file": SUB_FILE,
+            "error": str(exc),
+        }
 
 
 def ensure_database():
@@ -543,7 +743,32 @@ def ensure_database():
                 )
                 """
             )
+            cur.execute(
+                f"""
+                CREATE TABLE IF NOT EXISTS {ADMIN_TABLE_NAME} (
+                    id BIGSERIAL PRIMARY KEY,
+                    email TEXT NOT NULL,
+                    password TEXT NOT NULL,
+                    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+            cur.execute(
+                f"""
+                CREATE TABLE IF NOT EXISTS {STUDENT_TABLE_NAME} (
+                    id BIGSERIAL PRIMARY KEY,
+                    student_name TEXT NOT NULL,
+                    student_email TEXT NOT NULL UNIQUE,
+                    student_password TEXT NOT NULL,
+                    roll_number TEXT NOT NULL,
+                    program TEXT NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
         conn.commit()
+    seed_postgres_auth_tables()
 
 
 def ensure_submissions_file():
@@ -566,6 +791,8 @@ def ensure_admin_file():
 
 
 def load_admin_credentials():
+    if use_postgres():
+        return get_postgres_admin_credentials()
     ensure_admin_file()
     try:
         with open(ADMIN_FILE, "r", encoding="utf-8") as handle:
@@ -579,6 +806,9 @@ def load_admin_credentials():
 
 
 def save_admin_credentials(email, password):
+    if use_postgres():
+        save_postgres_admin_credentials(email, password)
+        return
     with open(ADMIN_FILE, "w", encoding="utf-8") as handle:
         json.dump({"email": email, "password": password}, handle, indent=2)
 
@@ -1035,13 +1265,9 @@ def admin_submissions():
 
 @app.route("/api/health", methods=["GET"])
 def health():
-    return jsonify(
-        {
-            "ok": True,
-            "status": "healthy",
-            "storage": "postgres" if use_postgres() else "json",
-        }
-    )
+    health_data = get_storage_health()
+    health_data["status"] = "healthy" if health_data["ok"] else "unhealthy"
+    return jsonify(health_data), (200 if health_data["ok"] else 503)
 
 
 if __name__ == "__main__":
