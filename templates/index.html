@@ -2,8 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Student Feedback Form</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Faculty Feedback Form</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,142 +15,115 @@
   <body>
     <div class="page-glow glow-one"></div>
     <div class="page-glow glow-two"></div>
+    <div class="mesh mesh-one"></div>
+    <div class="mesh mesh-two"></div>
 
     <main class="layout">
-      <section class="hero-card">
+      <section class="hero-card reveal">
         <div class="hero-copy">
-          <p class="eyebrow">Student Voice Hub</p>
-          <h1>Turn quick feedback into a colorful classroom pulse.</h1>
+          <p class="eyebrow">{{ student.program }} Feedback Desk</p>
+          <h1>{{ student.studentName }}, share a clear faculty review.</h1>
           <p class="hero-text">
-            Share what worked, what can improve, and how the course felt overall.
-            The form opens up as you complete it, and the submit button settles down
-            only when everything important is filled in.
+            Your session is active. Choose one faculty member from your department and submit focused feedback for academic review.
           </p>
 
-          <div class="feature-row">
-            <div class="feature-pill">
-              <span class="feature-dot"></span>
-              Fast to fill
-            </div>
-            <div class="feature-pill">
-              <span class="feature-dot"></span>
-              Friendly animations
-            </div>
-            <div class="feature-pill">
-              <span class="feature-dot"></span>
-              Smart submit lock
-            </div>
+          <div class="student-summary">
+            <div class="summary-chip">Program: {{ student.program }}</div>
+            <div class="summary-chip">Roll No: {{ student.rollNumber }}</div>
+            <div class="summary-chip">Email: {{ student.studentEmail }}</div>
           </div>
-        </div>
 
-        <div class="hero-graphic" aria-hidden="true">
-          <div class="orbit orbit-a"></div>
-          <div class="orbit orbit-b"></div>
-          <div class="core-panel">
-            <div class="mini-card mini-card-top">
-              <span>Course energy</span>
-              <strong>94%</strong>
-            </div>
-            <div class="mini-chart">
-              <span style="--h: 34px"></span>
-              <span style="--h: 58px"></span>
-              <span style="--h: 80px"></span>
-              <span style="--h: 50px"></span>
-            </div>
-            <div class="mini-card mini-card-bottom">
-              <span>Live reactions</span>
-              <strong>Growing</strong>
-            </div>
+          <div class="feedback-guide-grid">
+            <article class="feedback-guide-card">
+              <span class="guide-step">01</span>
+              <strong>Select faculty</strong>
+              <p>Pick the faculty member assigned to your program list.</p>
+            </article>
+            <article class="feedback-guide-card">
+              <span class="guide-step">02</span>
+              <strong>Rate fairly</strong>
+              <p>Use separate scores for teaching quality and behaviour with students.</p>
+            </article>
+            <article class="feedback-guide-card">
+              <span class="guide-step">03</span>
+              <strong>Add context</strong>
+              <p>Include a short comment so the review is useful to the admin team.</p>
+            </article>
           </div>
-          <div class="floating-badge badge-one">Insight</div>
-          <div class="floating-badge badge-two">Clarity</div>
-          <div class="floating-badge badge-three">Impact</div>
         </div>
       </section>
 
-      <section class="form-card">
+      <section class="form-card reveal">
         <div class="form-header">
           <div>
             <p class="eyebrow">Feedback Form</p>
-            <h2>Tell us about your learning experience</h2>
+            <h2>Submission workspace</h2>
             <p class="confidentiality-note">
-              Your feedback is treated as highly confidential and is intended only for review by the appropriate academic team.
+              Your feedback is stored for academic review. Choose one faculty member from your program and complete the ratings below.
             </p>
           </div>
-          <div class="progress-shell" aria-hidden="true">
-            <div class="progress-bar" id="progressBar"></div>
+          <div class="session-panel">
+            <span class="session-label">Live session</span>
+            <strong>{{ student.program }} student</strong>
+            <p>Signed in as {{ student.studentName }}</p>
           </div>
         </div>
 
-        <form id="feedbackForm" novalidate>
+        <form id="feedbackForm" novalidate data-program="{{ student.program }}">
           <div class="field-grid">
-            <label class="field">
-              <span>Full name</span>
-              <input type="text" name="name" required placeholder="Enter your name" />
-            </label>
-
-            <label class="field">
-              <span>Email</span>
-              <input type="email" name="email" placeholder="Optional email address" />
-            </label>
-
             <label class="field field-wide">
-              <span>Course / Subject</span>
-              <select name="course" required>
-                <option value="">Choose a course</option>
-                <option value="Artificial Intelligence &amp; Machine Learning">Artificial Intelligence &amp; Machine Learning</option>
-                <option value="Cybersecurity">Cybersecurity</option>
-                <option value="Cloud Computing">Cloud Computing</option>
-                <option value="Digital Marketing">Digital Marketing</option>
-                <option value="Blockchain Technology">Blockchain Technology</option>
-                <option value="Robotics &amp; Automation">Robotics &amp; Automation</option>
-                <option value="Biotechnology">Biotechnology</option>
+              <span>Faculty member</span>
+              <select name="faculty" required>
+                <option value="">Choose faculty</option>
+                {% for faculty in faculties %}
+                <option value="{{ faculty }}">{{ faculty }}</option>
+                {% endfor %}
               </select>
             </label>
 
-            <section class="field field-wide teacher-section" id="teacherSection">
-              <div class="teacher-section-header">
-                <span>Teachers</span>
-                <p>Select one or more teachers for this course.</p>
-              </div>
-              <div id="teacherOptions" class="teacher-options"></div>
-              <div id="teacherComments" class="teacher-comments"></div>
-            </section>
+            <label class="field">
+              <span>Teaching quality</span>
+              <select name="teachingRating" required>
+                <option value="">Rate teaching</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very Good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Average</option>
+                <option value="1">1 - Poor</option>
+              </select>
+            </label>
 
             <label class="field">
-              <span>Rating</span>
-              <select name="rating" required>
-                <option value="">Choose a score</option>
+              <span>Behaviour with students</span>
+              <select name="behaviourRating" required>
+                <option value="">Rate behaviour</option>
                 <option value="5">5 - Excellent</option>
-                <option value="4">4 - Good</option>
-                <option value="3">3 - Okay</option>
-                <option value="2">2 - Poor</option>
-                <option value="1">1 - Very poor</option>
+                <option value="4">4 - Very Good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Average</option>
+                <option value="1">1 - Poor</option>
+              </select>
+            </label>
+
+            <label class="field field-wide">
+              <span>Would you recommend this faculty member?</span>
+              <select name="recommendation" required>
+                <option value="">Choose one</option>
+                <option value="Yes">Yes</option>
+                <option value="Maybe">Maybe</option>
+                <option value="No">No</option>
               </select>
             </label>
 
             <label class="field field-wide">
               <span>Comments</span>
-              <textarea name="comments" rows="5" placeholder="What stood out to you?"></textarea>
+              <textarea name="comments" rows="5" placeholder="Share what the faculty member does well and what should improve."></textarea>
             </label>
           </div>
 
-          <label class="consent-card">
-            <input type="checkbox" name="consent" value="yes" required />
-            <span>
-              I agree to have my feedback stored so it can be reviewed later.
-            </span>
-          </label>
-
-          <div class="actions">
-            <div class="button-zone" id="buttonZone">
-              <button type="submit" id="submitButton" class="submit-button">
-                Submit feedback
-              </button>
-            </div>
-            <p class="button-hint" id="buttonHint">
-              Complete all required fields to calm the submit button down.
-            </p>
+          <div class="inline-actions">
+            <button type="submit" id="submitButton" class="primary-button">Submit feedback</button>
+            <a class="text-link" href="/logout">Logout</a>
           </div>
 
           <div id="message" role="status" aria-live="polite"></div>
@@ -158,14 +131,7 @@
       </section>
     </main>
 
-    <div class="popup-backdrop" id="popupBackdrop" hidden>
-      <div class="popup-dialog" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
-        <h3 id="popupTitle">Submission Status</h3>
-        <p id="popupText"></p>
-        <button type="button" id="popupOkButton" class="popup-ok-button">OK</button>
-      </div>
-    </div>
-
     <script src="/static/js/script.js"></script>
+    <script src="/static/js/effects.js"></script>
   </body>
 </html>

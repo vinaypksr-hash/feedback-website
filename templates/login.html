@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <div class="page-glow glow-one"></div>
+    <div class="page-glow glow-two"></div>
+    <div class="mesh mesh-one"></div>
+    <div class="mesh mesh-two"></div>
+
+    <main class="portal-shell">
+      <section class="auth-card auth-card-wide reveal">
+        <div class="auth-layout">
+          <aside class="auth-spotlight">
+            <p class="eyebrow">Student Access</p>
+            <h1>Open your faculty review workspace.</h1>
+            <p class="hero-text">
+              Sign in with your student record to unlock the feedback page built for your program.
+            </p>
+
+            <div class="auth-pill-row">
+              <div class="feature-pill"><span class="feature-dot"></span>BCA</div>
+              <div class="feature-pill"><span class="feature-dot"></span>BBA</div>
+              <div class="feature-pill"><span class="feature-dot"></span>BED</div>
+            </div>
+
+            <div class="auth-stat-stack">
+              <article class="auth-stat-card">
+                <span>Required details</span>
+                <strong>Email + password</strong>
+                <p>Only registered student email IDs can access the feedback workspace.</p>
+              </article>
+              <article class="auth-stat-card">
+                <span>Next step</span>
+                <strong>Faculty feedback</strong>
+                <p>After login, your student details are loaded automatically for feedback submission.</p>
+              </article>
+            </div>
+          </aside>
+
+          <div class="auth-form-panel">
+            <div class="auth-header">
+              <p class="eyebrow">Student Login</p>
+              <h2>Enter your student email and password.</h2>
+              <p class="hero-text">
+                Access is limited to registered student email IDs. Once you sign in, the website will use your saved student record automatically.
+              </p>
+            </div>
+
+            {% if error %}
+            <p class="banner banner-error">{{ error }}</p>
+            {% endif %}
+
+            <form method="post" class="stack-form">
+              <label class="field">
+                <span>Email address</span>
+                <input type="email" name="studentEmail" placeholder="name@kristujayanti.com" required />
+              </label>
+
+              <label class="field">
+                <span>Password</span>
+                <input type="password" name="studentPassword" placeholder="Enter password" required />
+              </label>
+
+              <div class="inline-actions">
+                <button type="submit" class="primary-button">Continue to feedback</button>
+                <a class="text-link" href="/admin/login">Admin login</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="/static/js/effects.js"></script>
+  </body>
+</html>

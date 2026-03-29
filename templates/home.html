@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>College Feedback Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <div class="page-glow glow-one"></div>
+    <div class="page-glow glow-two"></div>
+    <div class="mesh mesh-one"></div>
+    <div class="mesh mesh-two"></div>
+
+    <main class="portal-shell">
+      <section class="portal-card portal-card-wide">
+        <div class="portal-copy">
+          <p class="eyebrow">College Feedback Portal</p>
+          <h1>Collect better faculty feedback from BCA, BBA, and BED students.</h1>
+          <p class="hero-text">
+            Students can login and submit feedback about their faculty members, while administrators get a separate protected dashboard to review responses.
+          </p>
+          <div class="feature-row">
+            <div class="feature-pill"><span class="feature-dot"></span>Student login</div>
+            <div class="feature-pill"><span class="feature-dot"></span>Admin dashboard</div>
+            <div class="feature-pill"><span class="feature-dot"></span>Program filters</div>
+          </div>
+        </div>
+
+        <div class="portal-visual reveal">
+          <div class="graphic-orbit orbit-large"></div>
+          <div class="graphic-orbit orbit-small"></div>
+          <div class="graphic-core">
+            <div class="floating-panel panel-top">
+              <span>Student mood</span>
+              <strong>Positive</strong>
+            </div>
+            <div class="signal-bars" aria-hidden="true">
+              <span style="--bar-height: 44px"></span>
+              <span style="--bar-height: 88px"></span>
+              <span style="--bar-height: 128px"></span>
+              <span style="--bar-height: 72px"></span>
+            </div>
+            <div class="floating-panel panel-bottom">
+              <span>Admin insight</span>
+              <strong>Live Review</strong>
+            </div>
+          </div>
+          <div class="badge-cloud badge-a">BCA</div>
+          <div class="badge-cloud badge-b">BBA</div>
+          <div class="badge-cloud badge-c">BED</div>
+        </div>
+
+        <div class="portal-actions reveal">
+          <a class="action-card" href="/login">
+            <span class="action-kicker">Students</span>
+            <strong>Login to submit feedback</strong>
+            <p>Use your name, email, roll number, and program to continue.</p>
+          </a>
+          <a class="action-card" href="/admin/login">
+            <span class="action-kicker">Administrators</span>
+            <strong>Open admin login</strong>
+            <p>Review submissions, program breakdowns, and faculty comments.</p>
+          </a>
+        </div>
+      </section>
+    </main>
+    <script src="/static/js/effects.js"></script>
+  </body>
+</html>

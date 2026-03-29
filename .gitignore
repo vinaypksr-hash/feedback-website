@@ -3,3 +3,7 @@ __pycache__/
 .vscode/
 *.pyc
 submissions.json
+admin_credentials.json
+student_accounts.json
+run.log
+run.err

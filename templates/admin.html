@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <div class="page-glow glow-one"></div>
+    <div class="page-glow glow-two"></div>
+    <div class="mesh mesh-one"></div>
+    <div class="mesh mesh-two"></div>
+
+    <main class="admin-shell">
+      <section class="admin-header-card reveal">
+        <div>
+          <p class="eyebrow">Admin Dashboard</p>
+          <h1>Faculty feedback review center</h1>
+          <p class="hero-text">Filter by program and review the latest student submissions.</p>
+        </div>
+
+        <div class="dashboard-actions">
+          <label class="field compact-field">
+            <span>Program</span>
+            <select id="programFilter">
+              <option value="">All programs</option>
+              {% for program in programs %}
+              <option value="{{ program }}">{{ program }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <a class="text-link" href="/admin/logout">Logout</a>
+        </div>
+      </section>
+
+      <section class="dashboard-hero reveal">
+        <div class="dashboard-wave">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="dashboard-note">
+          <p class="eyebrow">Live Snapshot</p>
+          <h2>Watch patterns appear as responses grow.</h2>
+        </div>
+      </section>
+
+      <section class="admin-tools-grid reveal">
+        <article class="admin-tool-card">
+          <p class="eyebrow">Admin Access</p>
+          <h2>Update login email and password</h2>
+          <p class="hero-text">Change the admin login details used for future sign-ins.</p>
+
+          <form id="adminCredentialsForm" class="stack-form">
+            <label class="field">
+              <span>Admin email ID</span>
+              <input type="email" id="adminEmail" name="email" value="{{ admin_credentials.email }}" required />
+            </label>
+
+            <label class="field">
+              <span>Admin password</span>
+              <input type="password" id="adminPassword" name="password" value="{{ admin_credentials.password }}" required />
+            </label>
+
+            <div class="inline-actions">
+              <button type="submit" class="primary-button" id="saveAdminCredentialsButton">Save login details</button>
+            </div>
+            <div id="adminCredentialsMessage" role="status" aria-live="polite"></div>
+          </form>
+        </article>
+
+        <article class="admin-tool-card">
+          <p class="eyebrow">Feedback Feed</p>
+          <h2>Latest student responses</h2>
+          <p class="hero-text">Every submitted faculty review appears below and updates when you change the program filter.</p>
+          <div class="inline-actions">
+            <button type="button" class="primary-button" id="openStudentModalButton">Add student login</button>
+            <button type="button" class="secondary-button" id="openStudentListButton">View student logins</button>
+          </div>
+          <div id="studentAccountMessage" role="status" aria-live="polite"></div>
+        </article>
+      </section>
+
+      <section class="feedback-section-head reveal">
+        <div>
+          <p class="eyebrow">Submitted Feedback</p>
+          <h2>Faculty reviews from students</h2>
+        </div>
+      </section>
+
+      <section class="stats-grid reveal" id="statsGrid"></section>
+      <section class="records-grid reveal" id="recordsGrid"></section>
+    </main>
+
+    <div class="modal-backdrop" id="studentModalBackdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Student Access</p>
+            <h2 id="studentModalTitle">Add a student login</h2>
+          </div>
+          <button type="button" class="modal-close" id="closeStudentModalButton" aria-label="Close">x</button>
+        </div>
+
+        <form id="studentAccountForm" class="stack-form">
+          <label class="field">
+            <span>Student name</span>
+            <input type="text" name="name" placeholder="Enter full name" required />
+          </label>
+
+          <label class="field">
+            <span>Student email</span>
+            <input type="email" name="email" placeholder="student@kristujayanti.com" required />
+          </label>
+
+          <label class="field">
+            <span>Create password</span>
+            <input type="password" name="password" placeholder="Create password" required />
+          </label>
+
+          <div class="inline-actions">
+            <button type="submit" class="primary-button" id="saveStudentAccountButton">Save student login</button>
+            <button type="button" class="secondary-button" id="cancelStudentModalButton">Cancel</button>
+          </div>
+          <div id="studentModalMessage" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="studentListBackdrop" hidden>
+      <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="studentListTitle">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Student Logins</p>
+            <h2 id="studentListTitle">Students who can currently log in</h2>
+          </div>
+          <button type="button" class="modal-close" id="closeStudentListButton" aria-label="Close">x</button>
+        </div>
+
+        <div id="studentListMessage" role="status" aria-live="polite"></div>
+        <div class="student-list-grid" id="studentListGrid"></div>
+
+        <div class="inline-actions">
+          <button type="button" class="secondary-button" id="closeStudentListFooterButton">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script id="studentAccountsData" type="application/json">{{ student_accounts | tojson }}</script>
+
+    <script src="/static/js/admin.js"></script>
+    <script src="/static/js/effects.js"></script>
+  </body>
+</html>
